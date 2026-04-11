@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { MainContent } from './components/MainContent'
 import { Sidebar } from './components/Sidebar'
 import { defaultChannelIcon, initialChannels } from './data/initialChannels'
@@ -13,14 +13,52 @@ function hostnameLabel(raw: string): string {
   }
 }
 
+function firstChannelIdBesides(
+  list: SocialChannel[],
+  excludeId: string,
+): string | undefined {
+  return list.find((c) => c.id !== excludeId)?.id
+}
+
 function App() {
   const [channels, setChannels] = useState<SocialChannel[]>(initialChannels)
   const [activeId, setActiveId] = useState<string>(initialChannels[0]?.id ?? '')
+  const [secondaryId, setSecondaryId] = useState<string>(() => {
+    const first = initialChannels[0]?.id ?? ''
+    return firstChannelIdBesides(initialChannels, first) ?? first
+  })
+  const [splitMode, setSplitMode] = useState(false)
 
   const activeChannel = useMemo(
     () => channels.find((c) => c.id === activeId),
     [channels, activeId],
   )
+
+  const secondaryChannel = useMemo(
+    () => channels.find((c) => c.id === secondaryId),
+    [channels, secondaryId],
+  )
+
+  const canSplit = channels.length >= 2
+  const splitVisual = splitMode && canSplit
+
+  const toggleSplitMode = useCallback(() => {
+    if (splitMode) {
+      setSplitMode(false)
+      return
+    }
+    if (!canSplit) return
+    setSplitMode(true)
+    setSecondaryId((sec) => {
+      const valid = sec !== activeId && channels.some((c) => c.id === sec)
+      if (valid) return sec
+      return (
+        firstChannelIdBesides(channels, activeId) ??
+        channels[0]?.id ??
+        sec
+      )
+    })
+  }, [splitMode, canSplit, channels, activeId])
 
   function addChannelFromUrl() {
     const input = window.prompt(
@@ -55,7 +93,18 @@ function App() {
         onSelect={setActiveId}
         onAddChannel={addChannelFromUrl}
       />
-      <MainContent channel={activeChannel} />
+      <MainContent
+        channels={channels}
+        primaryChannel={activeChannel}
+        secondaryChannel={secondaryChannel}
+        secondaryId={secondaryId}
+        onSecondaryIdChange={setSecondaryId}
+        activeId={activeId}
+        onActiveIdChange={setActiveId}
+        splitVisual={splitVisual}
+        canSplit={canSplit}
+        onToggleSplitMode={toggleSplitMode}
+      />
     </div>
   )
 }
