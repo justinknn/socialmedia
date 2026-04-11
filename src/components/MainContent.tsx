@@ -132,34 +132,20 @@ export function MainContent({
       {splitVisual ? (
         <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-px bg-zinc-800 md:grid-cols-2">
           <section className="flex min-h-0 min-w-0 flex-col bg-zinc-950">
-            <div className="shrink-0 border-b border-zinc-800/80 px-3 py-2">
-              <p className="truncate text-xs font-medium text-zinc-400">
-                {primaryChannel.name}
-              </p>
-            </div>
-            <div className="relative min-h-0 min-w-0 flex-1">
-              <ChannelWebView channel={primaryChannel} />
-            </div>
+            <ChannelWebView channel={primaryChannel} />
           </section>
           <section className="flex min-h-0 min-w-0 flex-col bg-zinc-950">
-            <div className="shrink-0 border-b border-zinc-800/80 px-3 py-2">
-              <p className="truncate text-xs font-medium text-zinc-400">
-                {effectiveSecondary?.name ?? '—'}
-              </p>
-            </div>
-            <div className="relative min-h-0 min-w-0 flex-1">
-              {effectiveSecondary ? (
-                <ChannelWebView channel={effectiveSecondary} />
-              ) : (
-                <div className="flex h-full items-center justify-center p-4 text-center text-sm text-zinc-500">
-                  Wähle rechts einen zweiten Kanal oder füge einen weiteren hinzu.
-                </div>
-              )}
-            </div>
+            {effectiveSecondary ? (
+              <ChannelWebView channel={effectiveSecondary} />
+            ) : (
+              <div className="flex h-full items-center justify-center p-4 text-center text-sm text-zinc-500">
+                Wähle rechts einen zweiten Kanal oder füge einen weiteren hinzu.
+              </div>
+            )}
           </section>
         </div>
       ) : (
-        <div className="relative min-h-0 flex-1">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <ChannelWebView channel={primaryChannel} />
         </div>
       )}

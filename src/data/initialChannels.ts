@@ -1,44 +1,44 @@
-import {
-  AtSign,
-  Briefcase,
-  Camera,
-  Globe,
-  MessageCircle,
-  Share2,
-} from 'lucide-react'
-import type { SocialChannel } from '../types/channel'
+import { DEFAULT_ICON_KEY, iconForKey } from './channelIcons'
+import type { SocialChannel, StoredChannel } from '../types/channel'
 
-export const initialChannels: SocialChannel[] = [
+export const initialChannelsStored: StoredChannel[] = [
   {
     id: 'x',
     name: 'X (Twitter)',
     url: 'https://x.com',
-    Icon: AtSign,
+    iconKey: 'atSign',
   },
   {
     id: 'instagram',
     name: 'Instagram',
     url: 'https://www.instagram.com',
-    Icon: Camera,
+    iconKey: 'camera',
   },
   {
     id: 'linkedin',
     name: 'LinkedIn',
     url: 'https://www.linkedin.com',
-    Icon: Briefcase,
+    iconKey: 'briefcase',
   },
   {
     id: 'facebook',
     name: 'Facebook',
     url: 'https://www.facebook.com',
-    Icon: Share2,
+    iconKey: 'share2',
   },
   {
     id: 'reddit',
     name: 'Reddit',
     url: 'https://www.reddit.com',
-    Icon: MessageCircle,
+    iconKey: 'messageCircle',
   },
 ]
 
-export const defaultChannelIcon = Globe
+export function hydrateChannel(s: StoredChannel): SocialChannel {
+  return { ...s, Icon: iconForKey(s.iconKey) }
+}
+
+export const initialChannels: SocialChannel[] =
+  initialChannelsStored.map(hydrateChannel)
+
+export { DEFAULT_ICON_KEY }

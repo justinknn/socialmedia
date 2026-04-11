@@ -1,4 +1,5 @@
-const { contextBridge } = require('electron')
+const { contextBridge, ipcRenderer } = require('electron')
 
-// Schritt 1: keine APIs nach außen; später optional IPC für „URL hinzufügen“ etc.
-contextBridge.exposeInMainWorld('electronAPI', {})
+contextBridge.exposeInMainWorld('electronAPI', {
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+})

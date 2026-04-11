@@ -1,10 +1,40 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL)
+
+function isAllowedHttpUrl(url) {
+  if (typeof url !== 'string') return false
+  try {
+    const u = new URL(url)
+    return u.protocol === 'http:' || u.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+ipcMain.handle('open-external', async (_event, url) => {
+  if (!isAllowedHttpUrl(url)) return { ok: false }
+  try {
+    await shell.openExternal(url)
+    return { ok: true }
+  } catch {
+    return { ok: false }
+  }
+})
+
+app.on('web-contents-created', (_event, contents) => {
+  if (contents.getType() !== 'webview') return
+  contents.setWindowOpenHandler((details) => {
+    if (isAllowedHttpUrl(details.url)) {
+      shell.openExternal(details.url).catch(() => {})
+    }
+    return { action: 'deny' }
+  })
+})
 
 function createWindow() {
   const win = new BrowserWindow({
