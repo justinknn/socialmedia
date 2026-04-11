@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react'
 import type { ChannelIconKey } from '../data/channelIcons'
 
 export type StoredChannel = {
@@ -8,6 +7,4 @@ export type StoredChannel = {
   iconKey: ChannelIconKey
 }
 
-export type SocialChannel = StoredChannel & {
-  Icon: LucideIcon
-}
+export type SocialChannel = StoredChannel

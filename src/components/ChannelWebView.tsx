@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { WebViewToolbar } from './WebViewToolbar'
 import type { ElectronWebViewElement } from '../types/electron-webview'
+import type { ChannelStatsRow } from '../lib/channelStats'
 import type { SocialChannel } from '../types/channel'
 
 const WEB_PREFS =
@@ -10,12 +11,16 @@ type ChannelWebViewProps = {
   channel: SocialChannel
   showToolbar?: boolean
   toolbarVariant?: 'full' | 'compact'
+  statsRow?: ChannelStatsRow
+  totalTrackedSeconds?: number
 }
 
 export function ChannelWebView({
   channel,
   showToolbar = true,
   toolbarVariant = 'full',
+  statsRow,
+  totalTrackedSeconds = 0,
 }: ChannelWebViewProps) {
   const [guest, setGuest] = useState<ElectronWebViewElement | null>(null)
 
@@ -32,6 +37,8 @@ export function ChannelWebView({
           channel={channel}
           webview={guest}
           variant={toolbarVariant}
+          statsRow={statsRow}
+          totalTrackedSeconds={totalTrackedSeconds}
         />
       ) : null}
       <webview

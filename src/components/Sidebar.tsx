@@ -1,10 +1,13 @@
-import { Layers, Plus, Trash2 } from 'lucide-react'
+import { BarChart3, Layers, Plus, Trash2 } from 'lucide-react'
+import { BrandIcon } from './BrandIcon'
+import { DASHBOARD_CHANNEL_ID } from '../constants'
 import type { SocialChannel } from '../types/channel'
 
 type SidebarProps = {
   channels: SocialChannel[]
   activeId: string
-  onSelect: (id: string) => void
+  onSelectChannel: (id: string) => void
+  onOpenDashboard: () => void
   onOpenAddModal: () => void
   onRemoveChannel: (id: string) => void
   canRemoveChannel: boolean
@@ -16,11 +19,14 @@ const channelBtnBase =
 export function Sidebar({
   channels,
   activeId,
-  onSelect,
+  onSelectChannel,
+  onOpenDashboard,
   onOpenAddModal,
   onRemoveChannel,
   canRemoveChannel,
 }: SidebarProps) {
+  const dashboardActive = activeId === DASHBOARD_CHANNEL_ID
+
   return (
     <aside className="flex w-[4.75rem] shrink-0 flex-col border-r border-slate-800/90 bg-slate-900/95">
       <div className="flex flex-col items-center border-b border-slate-800/80 px-2 pb-3 pt-3">
@@ -36,15 +42,30 @@ export function Sidebar({
       </div>
       <nav
         className="flex flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden px-2 py-3"
-        aria-label="Kanäle"
+        aria-label="Navigation"
       >
-        {channels.map(({ id, name, Icon }) => {
+        <button
+          type="button"
+          onClick={onOpenDashboard}
+          title="Nutzung & Statistik"
+          aria-label="Nutzung & Statistik"
+          aria-current={dashboardActive ? 'true' : undefined}
+          className={
+            dashboardActive
+              ? `${channelBtnBase} bg-cyan-500/15 text-cyan-300 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]`
+              : `${channelBtnBase} text-slate-500 hover:bg-slate-800/80 hover:text-slate-200`
+          }
+        >
+          <BarChart3 className="size-[22px] shrink-0" strokeWidth={2} />
+        </button>
+        <div className="mx-auto h-px w-8 bg-slate-800/90" aria-hidden />
+        {channels.map(({ id, name, iconKey }) => {
           const active = id === activeId
           return (
             <div key={id} className="group relative">
               <button
                 type="button"
-                onClick={() => onSelect(id)}
+                onClick={() => onSelectChannel(id)}
                 title={name}
                 aria-label={name}
                 aria-current={active ? 'true' : undefined}
@@ -54,7 +75,7 @@ export function Sidebar({
                     : `${channelBtnBase} text-slate-500 hover:bg-slate-800/80 hover:text-slate-200`
                 }
               >
-                <Icon className="size-[22px] shrink-0" strokeWidth={2} />
+                <BrandIcon iconKey={iconKey} className="size-[22px] shrink-0" />
               </button>
               {canRemoveChannel ? (
                 <button

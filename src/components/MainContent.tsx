@@ -1,9 +1,19 @@
+import { useMemo } from 'react'
 import { Columns2, LayoutGrid } from 'lucide-react'
+import { BrandIcon } from './BrandIcon'
+import { ChannelStatsStrip } from './ChannelStatsStrip'
 import { ChannelWebView } from './ChannelWebView'
+import { StatsDashboard } from './StatsDashboard'
+import {
+  sumTrackedSeconds,
+  type ChannelStatsMap,
+} from '../lib/channelStats'
 import type { SocialChannel } from '../types/channel'
 
 type MainContentProps = {
   channels: SocialChannel[]
+  isDashboardView: boolean
+  statsMap: ChannelStatsMap
   primaryChannel: SocialChannel | undefined
   secondaryChannel: SocialChannel | undefined
   secondaryId: string
@@ -20,6 +30,8 @@ const selectClass =
 
 export function MainContent({
   channels,
+  isDashboardView,
+  statsMap,
   primaryChannel,
   secondaryChannel,
   secondaryId,
@@ -30,6 +42,15 @@ export function MainContent({
   canSplit,
   onToggleSplitMode,
 }: MainContentProps) {
+  const totalTrackedSeconds = useMemo(
+    () => sumTrackedSeconds(statsMap),
+    [statsMap],
+  )
+
+  if (isDashboardView) {
+    return <StatsDashboard channels={channels} statsMap={statsMap} />
+  }
+
   if (!primaryChannel) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-slate-950 px-6 py-12">
@@ -52,7 +73,10 @@ export function MainContent({
       ? secondaryChannel
       : undefined
 
-  const { Icon: PrimaryIcon } = primaryChannel
+  const primaryStats = statsMap[primaryChannel.id]
+  const secondaryStats = effectiveSecondary
+    ? statsMap[effectiveSecondary.id]
+    : undefined
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-slate-950">
@@ -60,7 +84,10 @@ export function MainContent({
         <div className="flex min-w-0 flex-1 items-start gap-3">
           {!splitVisual ? (
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-800/70 text-cyan-400/90 ring-1 ring-slate-700/80">
-              <PrimaryIcon className="size-5" strokeWidth={2} />
+              <BrandIcon
+                iconKey={primaryChannel.iconKey}
+                className="size-5"
+              />
             </div>
           ) : (
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/25">
@@ -79,12 +106,22 @@ export function MainContent({
               ) : null}
             </div>
             {!splitVisual ? (
-              <p
-                className="mt-1 truncate font-mono text-xs text-slate-500"
-                title={primaryChannel.url}
-              >
-                {primaryChannel.url}
-              </p>
+              <>
+                <p
+                  className="mt-1 truncate font-mono text-xs text-slate-500"
+                  title={primaryChannel.url}
+                >
+                  {primaryChannel.url}
+                </p>
+                {primaryStats ? (
+                  <ChannelStatsStrip
+                    row={primaryStats}
+                    totalTrackedSeconds={totalTrackedSeconds}
+                    density="relaxed"
+                    className="mt-2"
+                  />
+                ) : null}
+              </>
             ) : (
               <p className="mt-1 text-xs text-slate-500">
                 Zwei eingebettete Sessions — unabhängige Anmeldungen pro Kanal.
@@ -165,13 +202,20 @@ export function MainContent({
       {splitVisual ? (
         <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-px bg-slate-800/60 p-px md:grid-cols-2">
           <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-none bg-slate-950 md:rounded-l-lg md:rounded-r-none">
-            <ChannelWebView channel={primaryChannel} toolbarVariant="full" />
+            <ChannelWebView
+              channel={primaryChannel}
+              toolbarVariant="full"
+              statsRow={primaryStats}
+              totalTrackedSeconds={totalTrackedSeconds}
+            />
           </section>
           <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-none bg-slate-950 md:rounded-l-none md:rounded-r-lg">
             {effectiveSecondary ? (
               <ChannelWebView
                 channel={effectiveSecondary}
                 toolbarVariant="full"
+                statsRow={secondaryStats}
+                totalTrackedSeconds={totalTrackedSeconds}
               />
             ) : (
               <div className="flex h-full min-h-[12rem] flex-col items-center justify-center bg-slate-950 px-6 text-center">
@@ -190,6 +234,8 @@ export function MainContent({
           <ChannelWebView
             channel={primaryChannel}
             toolbarVariant="compact"
+            statsRow={primaryStats}
+            totalTrackedSeconds={totalTrackedSeconds}
           />
         </div>
       )}
