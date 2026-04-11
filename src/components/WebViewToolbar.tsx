@@ -5,6 +5,7 @@ import {
   ExternalLink,
   RefreshCw,
 } from 'lucide-react'
+import { BrandIcon } from './BrandIcon'
 import type { ElectronWebViewElement } from '../types/electron-webview'
 import type { SocialChannel } from '../types/channel'
 
@@ -68,7 +69,6 @@ export function WebViewToolbar({
     }
   }
 
-  const { Icon } = channel
   let currentUrl = channel.url
   try {
     if (webview?.getURL) {
@@ -84,7 +84,7 @@ export function WebViewToolbar({
       {variant === 'full' ? (
         <div className="flex min-h-10 items-center gap-2.5 border-b border-slate-800/50 px-3 py-2 sm:px-4">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/80 text-cyan-400/90">
-            <Icon className="size-4" strokeWidth={2} />
+            <BrandIcon iconKey={channel.iconKey} className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
             <p

@@ -1,32 +1,37 @@
-import {
-  AtSign,
-  Briefcase,
-  Camera,
-  Globe,
-  MessageCircle,
-  Share2,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-
 export type ChannelIconKey =
-  | 'atSign'
-  | 'briefcase'
-  | 'camera'
+  | 'x'
+  | 'instagram'
+  | 'linkedin'
+  | 'facebook'
+  | 'reddit'
+  | 'tiktok'
   | 'globe'
-  | 'messageCircle'
-  | 'share2'
 
-const ICON_MAP: Record<ChannelIconKey, LucideIcon> = {
-  atSign: AtSign,
-  briefcase: Briefcase,
-  camera: Camera,
-  globe: Globe,
-  messageCircle: MessageCircle,
-  share2: Share2,
+/** Alte Lucide-Keys aus früheren Versionen / localStorage */
+export const LEGACY_ICON_KEY_MAP: Record<string, ChannelIconKey> = {
+  atSign: 'x',
+  briefcase: 'linkedin',
+  camera: 'instagram',
+  share2: 'facebook',
+  messageCircle: 'reddit',
+  globe: 'globe',
 }
 
-export function iconForKey(key: ChannelIconKey): LucideIcon {
-  return ICON_MAP[key]
+const KNOWN: ChannelIconKey[] = [
+  'x',
+  'instagram',
+  'linkedin',
+  'facebook',
+  'reddit',
+  'tiktok',
+  'globe',
+]
+
+export function normalizeIconKey(raw: string): ChannelIconKey {
+  if (KNOWN.includes(raw as ChannelIconKey)) {
+    return raw as ChannelIconKey
+  }
+  return LEGACY_ICON_KEY_MAP[raw] ?? 'globe'
 }
 
 export const DEFAULT_ICON_KEY: ChannelIconKey = 'globe'
