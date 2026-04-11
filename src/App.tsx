@@ -31,7 +31,7 @@ function App() {
   const canRemoveChannel = state.channels.length > 1
 
   return (
-    <div className="flex h-full min-h-0 bg-zinc-950 text-zinc-100">
+    <div className="flex h-full min-h-0 bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900/80 text-slate-100">
       <Sidebar
         channels={state.channels}
         activeId={state.activeId}

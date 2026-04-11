@@ -9,11 +9,13 @@ const WEB_PREFS =
 type ChannelWebViewProps = {
   channel: SocialChannel
   showToolbar?: boolean
+  toolbarVariant?: 'full' | 'compact'
 }
 
 export function ChannelWebView({
   channel,
   showToolbar = true,
+  toolbarVariant = 'full',
 }: ChannelWebViewProps) {
   const [guest, setGuest] = useState<ElectronWebViewElement | null>(null)
 
@@ -26,7 +28,11 @@ export function ChannelWebView({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {showToolbar ? (
-        <WebViewToolbar channel={channel} webview={guest} />
+        <WebViewToolbar
+          channel={channel}
+          webview={guest}
+          variant={toolbarVariant}
+        />
       ) : null}
       <webview
         ref={setWebviewRef}
@@ -35,7 +41,7 @@ export function ChannelWebView({
         partition={partition}
         allowpopups
         webpreferences={WEB_PREFS}
-        className="min-h-0 w-full flex-1 border-0 bg-zinc-950"
+        className="min-h-0 w-full flex-1 border-0 bg-slate-950"
       />
     </div>
   )

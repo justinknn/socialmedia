@@ -38,6 +38,7 @@ app.on('web-contents-created', (_event, contents) => {
 
 function createWindow() {
   const win = new BrowserWindow({
+    title: 'Relay',
     width: 1280,
     height: 800,
     minWidth: 800,
