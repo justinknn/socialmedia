@@ -1,17 +1,61 @@
+import { useMemo, useState } from 'react'
+import { MainContent } from './components/MainContent'
+import { Sidebar } from './components/Sidebar'
+import { defaultChannelIcon, initialChannels } from './data/initialChannels'
+import type { SocialChannel } from './types/channel'
+
+function hostnameLabel(raw: string): string {
+  try {
+    const host = new URL(raw).hostname.replace(/^www\./, '')
+    return host || 'Neuer Kanal'
+  } catch {
+    return 'Neuer Kanal'
+  }
+}
+
 function App() {
+  const [channels, setChannels] = useState<SocialChannel[]>(initialChannels)
+  const [activeId, setActiveId] = useState<string>(initialChannels[0]?.id ?? '')
+
+  const activeChannel = useMemo(
+    () => channels.find((c) => c.id === activeId),
+    [channels, activeId],
+  )
+
+  function addChannelFromUrl() {
+    const input = window.prompt(
+      'URL der Plattform (z. B. https://news.ycombinator.com)',
+    )
+    if (input == null || input.trim() === '') return
+
+    let href: string
+    try {
+      const u = new URL(input.trim())
+      href = u.href
+    } catch {
+      window.alert('Ungültige URL. Bitte mit https:// eingeben.')
+      return
+    }
+
+    const id = crypto.randomUUID()
+    const name = hostnameLabel(href)
+
+    setChannels((prev) => [
+      ...prev,
+      { id, name, url: href, Icon: defaultChannelIcon },
+    ])
+    setActiveId(id)
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-col bg-zinc-950 text-zinc-100">
-      <header className="shrink-0 border-b border-zinc-800 px-4 py-3">
-        <h1 className="text-lg font-semibold tracking-tight">Social Media Hub</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Schritt 1: Electron + React (Vite) + Tailwind — UI folgt in Schritt 2.
-        </p>
-      </header>
-      <main className="min-h-0 flex-1 p-4">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 text-sm text-zinc-300">
-          Renderer läuft; WebViews und Sidebar kommen in den nächsten Schritten.
-        </div>
-      </main>
+    <div className="flex h-full min-h-0 bg-zinc-950 text-zinc-100">
+      <Sidebar
+        channels={channels}
+        activeId={activeId}
+        onSelect={setActiveId}
+        onAddChannel={addChannelFromUrl}
+      />
+      <MainContent channel={activeChannel} />
     </div>
   )
 }
