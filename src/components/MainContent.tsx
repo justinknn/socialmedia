@@ -1,4 +1,5 @@
 import { Columns2, LayoutGrid } from 'lucide-react'
+import { BrandIcon } from './BrandIcon'
 import { ChannelWebView } from './ChannelWebView'
 import type { SocialChannel } from '../types/channel'
 
@@ -52,15 +53,17 @@ export function MainContent({
       ? secondaryChannel
       : undefined
 
-  const { Icon: PrimaryIcon } = primaryChannel
-
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-slate-950">
       <header className="flex shrink-0 flex-wrap items-start gap-3 border-b border-slate-800/90 bg-slate-950/80 px-4 py-3.5 backdrop-blur-sm sm:items-center sm:px-5">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           {!splitVisual ? (
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-800/70 text-cyan-400/90 ring-1 ring-slate-700/80">
-              <PrimaryIcon className="size-5" strokeWidth={2} />
+              <BrandIcon
+                iconKey={primaryChannel.iconKey}
+                className="size-5"
+                title={primaryChannel.name}
+              />
             </div>
           ) : (
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/25">

@@ -1,4 +1,5 @@
 import { Layers, Plus, Trash2 } from 'lucide-react'
+import { BrandIcon } from './BrandIcon'
 import type { SocialChannel } from '../types/channel'
 
 type SidebarProps = {
@@ -38,7 +39,7 @@ export function Sidebar({
         className="flex flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden px-2 py-3"
         aria-label="Kanäle"
       >
-        {channels.map(({ id, name, Icon }) => {
+        {channels.map(({ id, name, iconKey }) => {
           const active = id === activeId
           return (
             <div key={id} className="group relative">
@@ -54,7 +55,7 @@ export function Sidebar({
                     : `${channelBtnBase} text-slate-500 hover:bg-slate-800/80 hover:text-slate-200`
                 }
               >
-                <Icon className="size-[22px] shrink-0" strokeWidth={2} />
+                <BrandIcon iconKey={iconKey} className="size-[22px] shrink-0" />
               </button>
               {canRemoveChannel ? (
                 <button

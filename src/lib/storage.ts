@@ -1,5 +1,5 @@
+import { normalizeIconKey } from '../data/channelIcons'
 import { hydrateChannel } from '../data/initialChannels'
-import type { ChannelIconKey } from '../data/channelIcons'
 import type { SocialChannel, StoredChannel } from '../types/channel'
 
 const LS_CHANNELS = 'social-hub:channels-v1'
@@ -7,25 +7,23 @@ const LS_ACTIVE = 'social-hub:active-id-v1'
 const LS_SECONDARY = 'social-hub:secondary-id-v1'
 const LS_SPLIT = 'social-hub:split-mode-v1'
 
-const KNOWN_ICON_KEYS = new Set<ChannelIconKey>([
-  'atSign',
-  'briefcase',
-  'camera',
-  'globe',
-  'messageCircle',
-  'share2',
-])
-
-function isStoredChannel(x: unknown): x is StoredChannel {
-  if (x === null || typeof x !== 'object') return false
+function parseStoredRow(x: unknown): StoredChannel | null {
+  if (x === null || typeof x !== 'object') return null
   const o = x as Record<string, unknown>
-  return (
-    typeof o.id === 'string' &&
-    typeof o.name === 'string' &&
-    typeof o.url === 'string' &&
-    typeof o.iconKey === 'string' &&
-    KNOWN_ICON_KEYS.has(o.iconKey as ChannelIconKey)
-  )
+  if (
+    typeof o.id !== 'string' ||
+    typeof o.name !== 'string' ||
+    typeof o.url !== 'string' ||
+    typeof o.iconKey !== 'string'
+  ) {
+    return null
+  }
+  return {
+    id: o.id,
+    name: o.name,
+    url: o.url,
+    iconKey: normalizeIconKey(o.iconKey),
+  }
 }
 
 function parseChannels(raw: string | null): StoredChannel[] | null {
@@ -33,7 +31,9 @@ function parseChannels(raw: string | null): StoredChannel[] | null {
   try {
     const data = JSON.parse(raw) as unknown
     if (!Array.isArray(data) || data.length === 0) return null
-    const list = data.filter(isStoredChannel)
+    const list = data
+      .map(parseStoredRow)
+      .filter((c): c is StoredChannel => c !== null)
     return list.length > 0 ? list : null
   } catch {
     return null
@@ -103,4 +103,3 @@ export function defaultSecondaryIdFor(
     channels.find((c) => c.id !== activeId)?.id ?? channels[0]?.id ?? ''
   )
 }
-
