@@ -1,3 +1,4 @@
+import { ChannelWebView } from './ChannelWebView'
 import type { SocialChannel } from '../types/channel'
 
 type MainContentProps = {
@@ -21,13 +22,8 @@ export function MainContent({ channel }: MainContentProps) {
         </h2>
         <p className="mt-0.5 truncate text-sm text-zinc-500">{channel.url}</p>
       </header>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-        <div className="max-w-md rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 px-5 py-6 text-center text-sm text-zinc-400">
-          <p className="font-medium text-zinc-300">WebView-Bereich</p>
-          <p className="mt-2 leading-relaxed">
-            In Schritt 3 wird hier die Website mit persistenter Session geladen.
-          </p>
-        </div>
+      <div className="relative min-h-0 flex-1">
+        <ChannelWebView channel={channel} />
       </div>
     </div>
   )
