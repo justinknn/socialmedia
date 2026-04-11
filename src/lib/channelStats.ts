@@ -58,6 +58,20 @@ export function stripStatsForRemovedChannel(
   return next
 }
 
+export function sumTrackedSeconds(map: ChannelStatsMap): number {
+  let s = 0
+  for (const row of Object.values(map)) {
+    s += row.totalFocusSeconds
+  }
+  return s
+}
+
+/** Anteil dieses Kanals an der Summe aller erfassten Zeiten (0–100) */
+export function sharePercent(partSeconds: number, totalSeconds: number): number {
+  if (totalSeconds <= 0 || partSeconds <= 0) return 0
+  return Math.min(100, Math.round((partSeconds / totalSeconds) * 100))
+}
+
 export function formatDurationSeconds(total: number): string {
   if (total < 60) return `${Math.round(total)}s`
   const m = Math.floor(total / 60)
