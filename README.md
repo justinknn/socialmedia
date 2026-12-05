@@ -1,73 +1,63 @@
-# React + TypeScript + Vite
+# Relay
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**All your social networks in one desktop window.**
 
-Currently, two official plugins are available:
+Relay is a small Electron app that puts X, Instagram, LinkedIn, Facebook, Reddit and TikTok
+side by side in one window, each in its own sandboxed web view. Open two channels next to each
+other in split view, add any website as a channel, and see how much time you actually spend
+where, tracked locally on your machine.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **One sidebar, all channels**: six networks ready to go, plus any URL as a custom channel
+- **Split view**: two channels side by side, e.g. LinkedIn next to X
+- **Stays logged in**: each channel has its own persistent session (`persist:social-<id>`), so
+  accounts don't mix and logins survive restarts
+- **Usage dashboard**: time on screen and visits per channel, share of total time, last activity.
+  Only counted while the window is visible, stored in `localStorage`, never sent anywhere
+- **Browser controls**: back, forward, reload and "open in system browser" for every channel
+- **Safe defaults**: context isolation, sandboxed renderer and guests, no Node in web content,
+  pop-ups go to the system browser instead of new Electron windows
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+Electron · React 19 · TypeScript · Vite · Tailwind CSS 4 · simple-icons · lucide-react
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Requires Node.js 20.19 or newer.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev       # Vite dev server + Electron with hot reload
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Production build:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build     # type-check and build the renderer into dist/
+npm start         # launch Electron with the built app
 ```
+
+## How it works
+
+```
+electron/
+  main.js          window setup, sandboxing, external-link handling
+  preload.cjs      exposes a single openExternal() bridge to the renderer
+src/
+  App.tsx          state wiring and the focus-time ticker (every 30 s)
+  appState.ts      reducer: channels, split view, stats
+  components/      Sidebar, ChannelWebView, WebViewToolbar, StatsDashboard, …
+  lib/             localStorage persistence and stats helpers
+```
+
+Every channel is an Electron `<webview>` with its own partition. The renderer never touches the
+pages it embeds; it only drives navigation through the web view API. Channels, layout and usage
+stats live in `localStorage` under `social-hub:*` keys.
+
+## Notes
+
+- Relay embeds the regular websites of each network. It doesn't use their APIs and doesn't read
+  your feeds or messages.
+- Not packaged as an installer yet: run it from source as shown above.
