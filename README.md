@@ -61,3 +61,7 @@ stats live in `localStorage` under `social-hub:*` keys.
 - Relay embeds the regular websites of each network. It doesn't use their APIs and doesn't read
   your feeds or messages.
 - Not packaged as an installer yet: run it from source as shown above.
+
+## License
+
+MIT
